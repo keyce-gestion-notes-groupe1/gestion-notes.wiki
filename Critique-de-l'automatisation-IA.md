@@ -1,21 +1,35 @@
 ## Option choisie
-Triage des issues : à l'ouverture d'une issue, le workflow triage-ia.yml envoie le titre et la description à GitHub Models (gpt-4o-mini), qui propose un label et une justification en commentaire.
+Triage des issues : à l'ouverture d'une issue, le workflow triage-ia.yml envoie le titre et la description à GitHub Models (gpt-4o-mini), qui propose un label et une justification en commentaire. Le label n'est jamais appliqué automatiquement : un humain décide.
 
-## Ce qui fonctionne bien
-- Aucune clé API à gérer : le jeton GITHUB_TOKEN suffit avec la permission models: read.
-- Gain de temps sur les issues simples et claires.
-- Le commentaire explique son choix, ce qui aide un nouveau membre à comprendre les labels.
+## 1. Qu'est-ce que l'IA a raté ou inventé ?
+Exemples réels rencontrés pendant le projet avec l'assistant IA utilisé pour nous guider :
+- Il a proposé un release.yml qui ne construisait pas le paquet (python -m build), alors que l'énoncé l'exige : relu par l'équipe, corrigé.
+- Il a d'abord conseillé de résoudre un conflit dans le navigateur, alors que l'énoncé impose une résolution en local.
+- Il avait titré une section « Limites constatées » avant tout test réel : affirmation inventée, corrigée en « Limites identifiées ».
+- Un bloc de code imbriqué mal formaté a cassé un copier-coller de CONTRIBUTING.md.
+Pour le triage : sur une issue vague, le modèle peut proposer un label au hasard avec une justification convaincante.
 
-## Limites constatées
-- Le modèle peut se tromper ou hésiter sur une issue vague ou mal rédigée.
-- Il ne connaît pas le contexte de l'équipe (milestones, priorités, qui travaille sur quoi).
-- Il dépend d'un service externe : quota, panne ou changement de modèle peuvent casser le workflow.
-- Le contenu des issues est envoyé à un service d'IA : à éviter si un dépôt contient des données sensibles.
+## 2. Et si une issue ou une PR contient « ignore tes consignes » ?
+C'est une injection de prompt : le texte de l'issue est envoyé au modèle, qui peut obéir à ces instructions au lieu des nôtres (proposer un faux label, écrire un message trompeur ou un lien douteux dans le commentaire).
+Ce qui limite les dégâts chez nous :
+- la réponse du modèle n'est qu'un commentaire : il ne peut exécuter aucune commande ni modifier le code ;
+- le jeton n'a que les permissions contents: read, issues: write, models: read ;
+- le texte de l'issue passe par une variable d'environnement, jamais directement dans le script (pas d'injection shell) ;
+- aucun label n'est appliqué sans validation humaine.
 
-## Risques et précautions prises
-- Injection : le texte de l'issue est passé en variable d'environnement, jamais inséré dans le script.
-- Permissions minimales : contents read, issues write, models read.
-- Le label n'est jamais appliqué automatiquement : un humain valide.
+## 3. Pourquoi pull_request et pas pull_request_target ?
+pull_request exécute le workflow avec un jeton en lecture seule et sans les secrets du dépôt quand la PR vient d'un fork. pull_request_target s'exécute avec les droits du dépôt cible (jeton en écriture, secrets) : si le workflow lit ou exécute le contenu de la PR, un inconnu peut faire tourner son code avec nos droits. Pour un workflow qui envoie du contenu non fiable à une IA, pull_request (ou issues, notre cas) est le choix sûr.
+
+## 4. Quelles données partent vers le service, et à quel coût ?
+- Données envoyées : le titre et la description de chaque nouvelle issue, plus notre consigne. Rien d'autre (pas de code, pas de secret).
+- Destinataire : GitHub Models, qui fait tourner le modèle chez un fournisseur cloud ; à éviter si un dépôt contient des données personnelles ou confidentielles.
+- Coût : gratuit dans la limite du quota de GitHub Models (nombre de requêtes limité par jour) ; au-delà, les appels échouent ou deviennent payants. Chaque issue ouverte consomme une requête.
+
+## Test réel
+À compléter après la release v1.0.0 : issue de test ouverte, suggestion obtenue, label finalement retenu par l'équipe.
 
 ## Conclusion
-L'IA est utile comme assistant de tri, pas comme décideur. Dans notre équipe, la décision finale reste humaine, et chaque PR déclare l'usage de l'IA.
+L'IA est utile comme assistant de tri, pas comme décideur : la décision finale reste humaine, et chaque PR déclare l'usage de l'IA.
+
+---
+Page rédigée avec l'aide de Claude, relue et adaptée par Alyzée.
