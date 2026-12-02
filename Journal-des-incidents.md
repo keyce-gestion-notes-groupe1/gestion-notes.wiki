@@ -23,20 +23,15 @@ Chaque incident signalé sur une version publiée est traité comme en entrepris
 
 ## Incidents
 
-*Aucun incident pour le moment.*
+### Incident : le triage IA ne répond plus (service externe retiré)
 
-## Bugs corrigés avant la v1.0.0
+**Constat** : issue de test #46 ; le workflow « Triage IA des issues » échoue (« jq: parse error ») car le service renvoie une erreur au lieu de JSON.
 
-### Bug #2 — Ordre des ex aequo dans le classement
+**Diagnostic** : la documentation GitHub indique que GitHub Models est entièrement retiré depuis le 30 juillet 2026.
 
-- **Issue** : #2
-- **Traité par** : Cedvianney
-- **Symptôme** : deux étudiants à égalité (13/20) n'apparaissaient pas dans l'ordre attendu (Bella avant Abena).
-- **Cause** : commit fautif `a311c00`, retrouvé automatiquement avec `git bisect run` (le test servait de juge : bon ou mauvais à chaque étape).
-- **Correction** : `gestion_notes/classement.py` corrigé, test ajouté dans `tests/test_classement.py`, PR #22 fusionnée dans `develop`.
-- **Ce qu'on retient** : un test qui reproduit le bug permet de lancer `git bisect run` sans rien vérifier à la main.
+**Correction** : workflow désactivé, échec documenté dans la page « Critique de l'automatisation IA ». Leçon : vérifier qu'un service externe existe encore avant de bâtir dessus.
 
-## Incident : note hors de 0 à 20 acceptée en production (v1.0.0 → v1.0.1)
+### Incident : note hors de 0 à 20 acceptée en production (v1.0.0 → v1.0.1)
 
 **Constat** (issue #45, ouverte par Bertrand) : avec la ligne « Abena;25;14;13 », la v1.0.0 calculait une moyenne de 17,33 sans rien signaler. Bug présent en production : traitement en hotfix.
 
@@ -62,10 +57,13 @@ git push origin v1.0.1                      # release.yml publie la release v1.0
 
 **Correction** : la v1.0.1 refuse une note hors de 0 à 20 avec le message « Note invalide pour Abena : 25 (doit être entre 0 et 20) ». Release v1.0.1 publiée automatiquement, site mis à jour, correctif reporté dans develop. Hotfix repris par Luc en l'absence de Bertrand.
 
-## Incident : le triage IA ne répond plus (service externe retiré)
+## Bugs corrigés avant la v1.0.0
 
-**Constat** : issue de test #46 ; le workflow « Triage IA des issues » échoue (« jq: parse error ») car le service renvoie une erreur au lieu de JSON.
+### Bug #2 — Ordre des ex aequo dans le classement
 
-**Diagnostic** : la documentation GitHub indique que GitHub Models est entièrement retiré depuis le 30 juillet 2026.
-
-**Correction** : workflow désactivé, échec documenté dans la page « Critique de l'automatisation IA ». Leçon : vérifier qu'un service externe existe encore avant de bâtir dessus.
+- **Issue** : #2
+- **Traité par** : Cedvianney
+- **Symptôme** : deux étudiants à égalité (13/20) n'apparaissaient pas dans l'ordre attendu (Bella avant Abena).
+- **Cause** : commit fautif `a311c00`, retrouvé automatiquement avec `git bisect run` (le test servait de juge : bon ou mauvais à chaque étape).
+- **Correction** : `gestion_notes/classement.py` corrigé, test ajouté dans `tests/test_classement.py`, PR #22 fusionnée dans `develop`.
+- **Ce qu'on retient** : un test qui reproduit le bug permet de lancer `git bisect run` sans rien vérifier à la main.
