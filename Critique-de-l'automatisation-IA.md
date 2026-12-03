@@ -26,7 +26,12 @@ pull_request exécute le workflow avec un jeton en lecture seule et sans les sec
 - Coût : gratuit dans la limite du quota de GitHub Models (nombre de requêtes limité par jour) ; au-delà, les appels échouent ou deviennent payants. Chaque issue ouverte consomme une requête.
 
 ## Test réel
-À compléter après la release v1.0.0 : issue de test ouverte, suggestion obtenue, label finalement retenu par l'équipe.
+Résultat du test (issue #56, v1.1.0) : Gemini a répondu en environ une minute avec le label « bug » et une justification correcte (plantage sur une donnée non numérique). Suggestion validée par l'équipe, label appliqué à la main. Le délai d'une minute montre qu'il faut prévoir un temps maximum pour l'appel au service.
+
+### Deuxième version : Gemini
+Après le retrait de GitHub Models, le workflow appelle l'API Gemini (Google AI Studio, offre gratuite). La clé est stockée dans les Secrets du dépôt (GEMINI_API_KEY), jamais dans le code. La consigne demande à l'IA d'ignorer toute instruction contenue dans l'issue, et en cas d'erreur le workflow affiche la réponse du service sans bloquer l'équipe.
+Nouveaux points de vigilance : le texte des issues part chez Google, et sur l'offre gratuite il peut servir à améliorer leurs produits ; la gratuité dépend des quotas et du pays.
+Résultat du test : (à compléter après la release v1.1.0)
 
 ## Conclusion
 L'IA est utile comme assistant de tri, pas comme décideur : la décision finale reste humaine, et chaque PR déclare l'usage de l'IA.

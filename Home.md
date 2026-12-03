@@ -6,7 +6,7 @@ Outil Python qui calcule moyennes, mentions et classement d'une promotion à par
 - [[Installation]] : installer le projet sous Windows, Linux et macOS
 - [[Conventions de l'équipe]] : branches, commits, revues
 - [[Journal des incidents]] : incidents traités et correctifs publiés
-- [[Critique de l'automatisation IA]] : bilan du triage par GitHub Models
+- [[Critique de l'automatisation IA]] : bilan du triage automatique des issues par IA
 
 ## Liens
 - Code : https://github.com/keyce-gestion-notes-groupe1/gestion-notes
